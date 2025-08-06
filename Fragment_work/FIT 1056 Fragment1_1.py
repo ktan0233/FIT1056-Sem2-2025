@@ -36,6 +36,20 @@ class Teacher:
             self.instrument_list=[]
         else:
             self.instrument_list=instrument_list
+#  Teacher also can add instrument, or remove it
+    def add_instrument(self, instrument):
+        if instrument not in self.instrument_list:
+            self.instrument_list.append(instrument)
+            print(f"{instrument} added to {self.name}'s instrument list.")
+        else:
+            print(f"{self.name} already teaches {instrument}.")
+    def remove_instrument(self, instrument):
+        if instrument in self.instrument_list:
+            self.instrument_list.remove(instrument)
+            print(f"{instrument} removed from {self.name}'s instrument list.")
+        else:
+            print(f"{self.name} does not teaches {instrument} anymore.")
+
 # --- In-Memory Databases ---
 # TODO: Create the global data stores.
 student_db = []
@@ -43,5 +57,34 @@ teacher_db = []
 next_student_id = 1
 next_teacher_id = 1
 
-t1=Teacher(100,'tankaishi','piano')
-print(t1.instrument_list)
+
+
+# A music school not just have studnt and teacher , also have staff and security, so i can add up management and also security guard
+class ManagementStaff:
+    def __init__(self, staff_id, name, role, email=None):
+        self.id = staff_id
+        self.name = name
+        self.role = role  # e.g., "Administrator", "Receptionist"
+        self.email = email
+
+    def get_summary(self):
+        return f"ID: {self.id}, Name: {self.name}, Role: {self.role}"
+    
+
+class Security:
+    def __init__(self, security_id, name, shift, contact_number=None):
+        self.id = security_id
+        self.name = name
+        self.shift = shift  # e.g., "Day", "Night"
+        self.contact_number = contact_number
+
+    def get_summary(self):
+        return f"ID: {self.id}, Name: {self.name}, Shift: {self.shift}"
+
+
+#also the database to store management staff and security guard
+
+management_staff_db = []
+security_staff_db = []
+next_mstaff_id=1
+next_sstaff_id=1
