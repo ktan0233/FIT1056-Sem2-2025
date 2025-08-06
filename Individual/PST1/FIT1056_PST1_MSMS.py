@@ -80,7 +80,6 @@ class Security:     #security have night and day shift , and they have their log
         self.password = password
         self.attendance_log =[]
 
-
     def log_attendance(self, StrDate):
         self.attendance_log.append(StrDate)
         print(f"{self.name} login at {StrDate}. ")
@@ -157,6 +156,44 @@ def add_management_staff(name, role,password):
     next_mstaff_id += 1
     print(f"Core: Management staff '{name}' added successfully.")
 
+
+
+# remove function
+def remove_student(student_id):
+    global student_db
+    for i in range(len(student_db)):      #run all the data in database using for loop
+        if student_db[i].id == student_id:
+            del student_db[i]
+            print(f"Student ID {student_id} removed.")
+            return
+    print(f"Student ID {student_id} not found.")
+
+def remove_teacher(teacher_id):
+    global teacher_db
+    for i in range(len(teacher_db)):
+        if teacher_db[i].id == teacher_id:
+            del teacher_db[i]
+            print(f"Teacher ID {teacher_id} removed.")
+            return
+    print(f"Teacher ID {teacher_id} not found.")
+
+def remove_management_staff(staff_id):
+    global management_staff_db
+    for i in range(len(management_staff_db)):
+        if management_staff_db[i].id == staff_id:
+            del management_staff_db[i]
+            print(f"Management staff ID {staff_id} removed.")
+            return
+    print(f"Management staff ID {staff_id} not found.")
+
+def remove_security_staff(security_id):
+    global security_staff_db
+    for i in range(len(security_staff_db)):
+        if security_staff_db[i].id == security_id:
+            del security_staff_db[i]
+            print(f"Security staff ID {security_id} removed.")
+            return
+    print(f"Security staff ID {security_id} not found.")
 
 # List function:
 def list_students():
@@ -261,3 +298,113 @@ def find_management(term):
         for m in result:
             print(f"  ID: {m.id}, Name: {m.name}, Role: {m.role}")
 #----part 2 done------
+
+
+
+
+# --- Front Desk Functions ---
+def find_student_by_id(student_id):
+    """A new helper to find one student by their exact ID."""
+    # Loop through student_db. If a student's ID matches student_id, return the student object.
+    for student in student_db:
+        if student.id == student_id:
+            return student
+    # If the loop finishes without finding a match, return None.
+    return None
+
+def front_desk_register(name, instrument, password):
+    """High-level function to register a new student and enrol them."""
+    global next_student_id
+
+    # Normalize inputs first
+    name = name.strip().title()
+    instrument = instrument.strip().title()
+    if not name or not instrument:
+        print("Error: Name and instrument cannot be empty.")
+        return None  # Explicitly return None on failure
+    new_student = Student(next_student_id, name,password)
+    student_db.append(new_student)
+    next_student_id += 1
+
+    # Enroll student in the instrument
+    front_desk_enrol(new_student.id, instrument)
+
+    print(f"Front Desk: Successfully registered '{name}' and enrolled them in '{instrument}'.")
+    return new_student
+
+
+def front_desk_enrol(student_id, instrument):
+    """High-level function to enrol an existing student in a course."""
+    # Use your new find_student_by_id() helper.
+    student = find_student_by_id(student_id)
+    # If the student is found, append the instrument to their 'enrolled_in' list.
+    if student:
+        student.enroll(instrument)
+        print(f"Front Desk: Enrolled student {student_id} in '{instrument}'.")
+    else:
+        # If the student is not found, print an error message like "Error: Student ID not found."
+        print(f"Error: Student ID {student_id} not found.")
+
+def front_desk_lookup(term):
+    """High-level function to search everything."""
+    print(f"\n--- Performing lookup for '{term}' ---")
+    find_students(term)
+    find_teachers(term)
+    find_management(term)
+    find_security(term)
+
+#------Login Authentication Functions-------
+def student_login(student_id, password):
+    student = find_student_by_id(student_id)
+    if student and student.check_password(password):    #use the check_password function as assigned in class student
+        print(f"Student login successful: {student.name}")
+        return student
+    else:
+        print("Invalid student ID or password.")
+        return None
+
+def find_teacher_by_id(teacher_id):
+    for teacher in teacher_db:
+        if teacher.id == teacher_id:
+            return teacher
+    return None
+
+def teacher_login(teacher_id, password):
+    teacher = find_teacher_by_id(teacher_id)
+    if teacher and teacher.check_password(password):
+        print(f"Teacher login successful: {teacher.name}")
+        return teacher
+    else:
+        print("Invalid teacher ID or password.")
+        return None
+
+def find_management_by_id(staff_id):
+    for staff in management_staff_db:
+        if staff.id == staff_id:
+            return staff
+    return None
+
+def management_login(staff_id, password):
+    staff = find_management_by_id(staff_id)
+    if staff and staff.check_password(password):
+        print(f"Management staff login successful: {staff.name}")
+        return staff
+    else:
+        print("Invalid management staff ID or password.")
+        return None
+
+def find_security_by_id(security_id):
+    for guard in security_staff_db:
+        if guard.id == security_id:
+            return guard
+    return None
+
+def security_login(security_id, password):
+    guard = find_security_by_id(security_id)
+    if guard and guard.check_password(password):
+        print(f"Security staff login successful: {guard.name}")
+        return guard
+    else:
+        print("Invalid security staff ID or password.")
+        return None
+# ----- Part 3 Done -----
