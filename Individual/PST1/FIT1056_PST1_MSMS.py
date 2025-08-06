@@ -408,3 +408,155 @@ def security_login(security_id, password):
         print("Invalid security staff ID or password.")
         return None
 # ----- Part 3 Done -----
+
+
+
+ # --- Main Application ---
+#----before enter into Main Application, need to create each menu for different class. 
+# Else, student can access to different menu and change data, which will cause chaos.
+# Start:
+def student_menu(student):          
+    while True:             #while havent log out , it will loop forever
+        print(f"\n--- Welcome, {student.name} (Student) ---")
+        print("1. View Enrolled Instruments")
+        print("2. Logout")
+
+        choice = input("Choice: ")
+
+        if choice == '1':
+            print(f"Enrolled in: {student.enrolled_in}")
+        elif choice == '2':
+            print("Logging out...")
+            break           # in order to break the loop, use break function
+        else:
+            print("Invalid choice.")
+
+# For teachers , they can view, edit instruments more function should be built
+def teacher_menu(teacher):
+    while True:
+        print(f"\n--- Welcome, {teacher.name} (Teacher) ---")
+        print("1. View Instruments")
+        print("2. Add Instrument")
+        print("3. Remove Instrument")
+        print("4. Logout")
+
+        choice = input("Choice: ")
+        if choice == '1':
+            print(f"Instruments: {teacher.instrument_list}")
+        elif choice == '2':
+            instrument = input("Instrument to add: ").title()
+            teacher.add_instrument(instrument)
+        elif choice == '3':
+            instrument = input("Instrument to remove: ").title()
+            teacher.remove_instrument(instrument)
+        elif choice == '4':
+            print("Logging out...")
+            break
+        else:
+            print("Invalid choice.")
+
+# for management , it can view full report , also the self summary
+def management_menu(staff):
+    while True:
+        print(f"\n--- Welcome, {staff.name} (Management) ---")
+        print("1. View Summary")
+        print("2. View Full Report")
+        print("3. Logout")
+
+        choice = input("Choice: ")
+
+        if choice == '1':
+            print(staff.get_summary())
+        elif choice == '2':
+            staff.view_full_report()
+        elif choice == '3':
+            print("Logging out...")
+            break
+        else:
+            print("Invalid choice.")
+
+# for security , they can only view their shift , dont have access to edit instruments
+def security_menu(security_staff):
+    """Menu for security staff after login."""
+    while True:
+        print(f"\n--- Security Menu for {security_staff.name} (ID: {security_staff.id}) ---")
+        print("1. Log Attendance")
+        print("2. View Attendance Records")
+        print("3. View Shift")
+        print("4. Update Shift")
+        print("q. Logout")
+
+        choice = input("Enter your choice: ")
+
+        if choice == '1':
+            date = input("Enter date/time for attendance log (e.g., '2025-08-06 08:00'): ")
+            security_staff.log_attendance(date)
+        elif choice == '2':
+            security_staff.view_attendance()
+        elif choice == '3':
+            print(f"Current shift: {security_staff.shift}")
+        elif choice == '4':
+            new_shift = input("Enter new shift (e.g., 'Day', 'Night'): ")
+            security_staff.update_shift(new_shift)
+        elif choice.lower() == 'q':
+            print("Logging out of security menu.")
+            break
+        else:
+            print("Invalid choice. Please try again.")
+
+
+
+def main():
+    # Prepopulate data for testing (optional)
+    add_teacher("Dr. Keys", "Piano", "key123")
+    add_teacher("Ms. Fret", "Guitar", "fret123")
+    add_management_staff("Alice", "Principal", "admin123")
+    add_security("Bob", "Night", "bobpass")
+
+    while True:
+        print("\n===== MSMS Login Portal =====")
+        print("1. Student Login")
+        print("2. Teacher Login")
+        print("3. Management Staff Login")
+        print("4. Security Login")
+        print("q. Quit")
+
+        choice = input("Select your role: ")
+
+        if choice == '1':
+            student_id = int(input("Student ID: "))
+            pwd = input("Password: ")
+            student = student_login(student_id, pwd)
+            if student:
+                student_menu(student)
+
+        elif choice == '2':
+            teacher_id = int(input("Teacher ID: "))
+            pwd = input("Password: ")
+            teacher = teacher_login(teacher_id, pwd)
+            if teacher:
+                teacher_menu(teacher)
+
+        elif choice == '3':
+            staff_id = int(input("Management ID: "))
+            pwd = input("Password: ")
+            staff = management_login(staff_id, pwd)
+            if staff:
+                management_menu(staff)
+
+        elif choice == '4':
+            security_id = int(input("Security ID: "))
+            pwd = input("Password: ")
+            guard = security_login(security_id, pwd)
+            if guard:
+                security_menu(guard)
+
+        elif choice.lower() == 'q':
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid input. Try again.")
+
+# --- Program Start ---
+if __name__ == "__main__":
+    main()
