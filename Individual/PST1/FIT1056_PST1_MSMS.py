@@ -125,7 +125,7 @@ database = {
     'security': security_staff_db,
     'management': management_staff_db
 }
-
+#-----part one done----
 
 
 # --- Core Helper Functions ---
@@ -133,23 +133,13 @@ def add_teacher(name, speciality, password):
     """Creates a Teacher object and adds it to the database."""
     global next_teacher_id
     new_teacher = Teacher(next_teacher_id, name, speciality, password)
-    teacher_db.append(new_teacher)
+    teacher_db.append(new_teacher)          #teacher_db now has updated
     # Increment the next_teacher_id counter.
     next_teacher_id += 1
     print(f"Core: Teacher '{name}' added successfully.")
 
 
-# def add_student(name, instrument=None):  # instrument optional, use None 
-#     global next_student_id
-#     new_student = Student(next_student_id, name)  # Only pass student_id and name
-#     if instrument:  # Only enroll if instrument is provided
-#         new_student.enroll(instrument)
-#     student_db.append(new_student)
-#     next_student_id += 1
-#     print(f"Core: Student '{name}' added successfully.")
-
-
-# add staff and security also sane as function add_teacher
+# add_staff and add_security--- same as function add_teacher
 def add_security(name, shift, password):
     """Creates a Security object and adds it to the database."""
     global next_sstaff_id
@@ -270,171 +260,4 @@ def find_management(term):
     else:
         for m in result:
             print(f"  ID: {m.id}, Name: {m.name}, Role: {m.role}")
-
-
-
-# --- Front Desk Functions ---
-def find_student_by_id(student_id):
-    """A new helper to find one student by their exact ID."""
-    # Loop through student_db. If a student's ID matches student_id, return the student object.
-    for student in student_db:
-        if student.id == student_id:
-            return student
-    # If the loop finishes without finding a match, return None.
-    return None
-
-def front_desk_register(name, instrument, password):
-    """High-level function to register a new student and enrol them."""
-    global next_student_id
-
-    # Normalize inputs first
-    name = name.strip().title()
-    instrument = instrument.strip().title()
-    if not name or not instrument:
-        print("Error: Name and instrument cannot be empty.")
-        return None  # Explicitly return None on failure
-    new_student = Student(next_student_id, name,password)
-    student_db.append(new_student)
-    next_student_id += 1
-
-    # Enroll student in the instrument
-    front_desk_enrol(new_student.id, instrument)
-
-    print(f"Front Desk: Successfully registered '{name}' and enrolled them in '{instrument}'.")
-    return new_student
-
-
-def front_desk_enrol(student_id, instrument):
-    """High-level function to enrol an existing student in a course."""
-    # TODO: Use your new find_student_by_id() helper.
-    student = find_student_by_id(student_id)
-    # TODO: If the student is found, append the instrument to their 'enrolled_in' list.
-    if student:
-        student.enroll(instrument)
-        print(f"Front Desk: Enrolled student {student_id} in '{instrument}'.")
-    else:
-        # TODO: If the student is not found, print an error message like "Error: Student ID not found."
-        print(f"Error: Student ID {student_id} not found.")
-
-def front_desk_lookup(term):
-    """High-level function to search everything."""
-    print(f"\n--- Performing lookup for '{term}' ---")
-    find_students(term)
-    find_teachers(term)
-
-
-# front desk may can remove current student too , so can def a remove student function
-def remove_student(student_id):
-    global student_db
-    for i in range(len(student_db)):
-        if student_db[i].id == student_id:
-            del student_db[i]
-            print(f"Student ID {student_id} removed.")
-            return
-    print(f"Student ID {student_id} not found.")
-
-
-#------Login Authentication Functions-------
-def student_login(student_id, password):
-    student = find_student_by_id(student_id)
-    if student and student.check_password(password):
-        print(f"Student login successful: {student.name}")
-        return student
-    else:
-        print("Invalid student ID or password.")
-        return None
-
-def find_teacher_by_id(teacher_id):
-    for teacher in teacher_db:
-        if teacher.id == teacher_id:
-            return teacher
-    return None
-
-def teacher_login(teacher_id, password):
-    teacher = find_teacher_by_id(teacher_id)
-    if teacher and teacher.check_password(password):
-        print(f"Teacher login successful: {teacher.name}")
-        return teacher
-    else:
-        print("Invalid teacher ID or password.")
-        return None
-
-def find_management_by_id(staff_id):
-    for staff in management_staff_db:
-        if staff.id == staff_id:
-            return staff
-    return None
-
-def management_login(staff_id, password):
-    staff = find_management_by_id(staff_id)
-    if staff and staff.check_password(password):
-        print(f"Management staff login successful: {staff.name}")
-        return staff
-    else:
-        print("Invalid management staff ID or password.")
-        return None
-
-def find_security_by_id(security_id):
-    for guard in security_staff_db:
-        if guard.id == security_id:
-            return guard
-    return None
-
-def security_login(security_id, password):
-    guard = find_security_by_id(security_id)
-    if guard and guard.check_password(password):
-        print(f"Security staff login successful: {guard.name}")
-        return guard
-    else:
-        print("Invalid security staff ID or password.")
-        return None
-
-
- 
-    
-#-----test code----
-print(">>> Starting MSMS system test...")
-
-    # Add some teachers
-add_teacher("Alice", "Piano", "alice123")
-add_teacher("Bob", "Guitar", "bob456")
-
-    # Add some management staff
-add_management_staff("Charles", "Principal", "charles789")
-
-    # Add some security staff
-add_security("David", "Day", "david123")
-add_security("Eve", "Night", "eve456")
-
-    # Register students via front desk
-student1 = front_desk_register("Fiona", "Violin", "fiona001")
-student2 = front_desk_register("George", "Drums", "george001")
-
-    # List all entities
-list_students()
-list_teachers()
-list_management_staff()
-list_security()
-
-    # Find functions
-front_desk_lookup("geo")      # Should find George
-find_teachers("Guitar")       # Should find Bob
-find_security("eve")          # Should find Eve
-find_management("charles")    # Should find Charles
-
-    # Logins
-student_login(student1.id, "fiona001")    # Should succeed
-teacher_login(2, "bob456")                # Should succeed
-management_login(1, "charles789")         # Should succeed
-security_login(2, "eve456")               # Should succeed
-
-    # Extra student action
-student1.unenroll("Violin")
-student1.enroll("Guitar")
-
-    # Management report
-staff = find_management_by_id(1)
-if staff:
-    staff.view_full_report()
-
-print(">>> Test finished.")
+#----part 2 done------
