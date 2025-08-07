@@ -444,7 +444,7 @@ def teacher_menu(teacher):
         if choice == '1':
             print(f"Instruments: {teacher.instrument_list}")
         elif choice == '2':
-            instrument = input("Instrument to add: ").title()
+            instrument = input("Instrument to add: ").title()  #first letter uppercase, other lowercase
             teacher.add_instrument(instrument)
         elif choice == '3':
             instrument = input("Instrument to remove: ").title()
