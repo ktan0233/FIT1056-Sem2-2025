@@ -160,40 +160,38 @@ def add_management_staff(name, role,password):
 
 # remove function
 def remove_student(student_id):
-    global student_db
-    for i in range(len(student_db)):      #run all the data in database using for loop
-        if student_db[i].id == student_id:
-            del student_db[i]
+    for student in student_db:
+        if student.id == student_id:
+            student_db.remove(student)
             print(f"Student ID {student_id} removed.")
             return
     print(f"Student ID {student_id} not found.")
 
 def remove_teacher(teacher_id):
-    global teacher_db
-    for i in range(len(teacher_db)):
-        if teacher_db[i].id == teacher_id:
-            del teacher_db[i]
+    for teacher in teacher_db:
+        if teacher.id == teacher_id:
+            teacher_db.remove(teacher)
             print(f"Teacher ID {teacher_id} removed.")
             return
     print(f"Teacher ID {teacher_id} not found.")
 
 def remove_management_staff(staff_id):
-    global management_staff_db
-    for i in range(len(management_staff_db)):
-        if management_staff_db[i].id == staff_id:
-            del management_staff_db[i]
+    for staff in management_staff_db:
+        if staff.id == staff_id:
+            management_staff_db.remove(staff)
             print(f"Management staff ID {staff_id} removed.")
             return
     print(f"Management staff ID {staff_id} not found.")
 
+
 def remove_security_staff(security_id):
-    global security_staff_db
-    for i in range(len(security_staff_db)):
-        if security_staff_db[i].id == security_id:
-            del security_staff_db[i]
+    for guard in security_staff_db:
+        if guard.id == security_id:
+            security_staff_db.remove(guard)
             print(f"Security staff ID {security_id} removed.")
             return
     print(f"Security staff ID {security_id} not found.")
+
 
 # List function:
 def list_students():
@@ -510,11 +508,25 @@ def main():
     # Prepopulate data for testing (optional)
     add_teacher("Dr. Keys", "Piano", "key123")
     add_teacher("Ms. Fret", "Guitar", "fret123")
-    add_management_staff("Alice", "Principal", "admin123")
-    add_security("Bob", "Night", "bobpass")
+    add_teacher("Mr. Beat", "Drums", "beat456")
+    add_teacher("Ms. Flute", "Flute", "flute789")
 
+    add_management_staff("Alice", "Principal", "admin123")
+    add_management_staff("Ben", "Vice Principal", "admin456")
+
+    add_security("Bob", "Night", "bobpass")
+    add_security("Charlie", "Day", "charliepass")
+
+    front_desk_register("John Lennon", "Guitar", "john123")
+    front_desk_register("Paul McCartney", "Bass", "paul123")
+    front_desk_register("George Harrison", "Sitar", "george123")
+    front_desk_register("Ringo Starr", "Drums", "ringo123")
+    
+    
+    #-----Test Start------
     while True:
         print("\n===== MSMS Login Portal =====")
+        print("0. Register New Student")
         print("1. Student Login")
         print("2. Teacher Login")
         print("3. Management Staff Login")
@@ -522,8 +534,13 @@ def main():
         print("q. Quit")
 
         choice = input("Select your role: ")
+        if choice == '0':
+            name = input("Name: ")
+            instrument = input("Instrument: ")
+            password = input("Password: ")
+            front_desk_register(name, instrument, password)
 
-        if choice == '1':
+        elif choice == '1':
             student_id = int(input("Student ID: "))
             pwd = input("Password: ")
             student = student_login(student_id, pwd)
