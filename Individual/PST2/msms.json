@@ -1,0 +1,69 @@
+{
+    "students": [
+        {
+            "id": 1,
+            "name": "Alice Tan",
+            "password": "alice123",
+            "instrument": [
+                "Piano",
+                "Violin"
+            ]
+        },
+        {
+            "id": 2,
+            "name": "Bob Lee",
+            "password": "bobpass",
+            "instrument": [
+                "Guitar"
+            ]
+        }
+    ],
+    "teachers": [
+        {
+            "id": 1,
+            "name": "Mr John",
+            "password": "john123",
+            "speciality": [
+                "Piano",
+                "Theory"
+            ]
+        },
+        {
+            "id": 2,
+            "name": "Ms Sarah",
+            "password": "sarahpass",
+            "speciality": [
+                "Guitar",
+                "Composition"
+            ]
+        }
+    ],
+    "courses": [
+        {
+            "id": "C001",
+            "name": "Piano Level 1",
+            "teacher_id": 1
+        },
+        {
+            "id": "C002",
+            "name": "Guitar Level 1",
+            "teacher_id": 2
+        }
+    ],
+    "attendance": [
+        {
+            "student_id": 1,
+            "course_id": "C001",
+            "check_in": "2025-08-14T10:00:00",
+            "check_out": "2025-08-14T11:00:00"
+        },
+        {
+            "student_id": 2,
+            "course_id": "C002",
+            "check_in": "2025-08-14T12:00:00",
+            "check_out": null
+        }
+    ],
+    "next_student_id": 5,
+    "next_teacher_id": 3
+}

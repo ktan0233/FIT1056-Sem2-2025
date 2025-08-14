@@ -4,23 +4,65 @@ import json
 import datetime
 #------initial test data loaded
 DATA_FILE = "msms.json"
-app_data = {"students": [
-        {"id": 1, "name": "Alice Smith", "instrument": ["Piano", "Violin"], "password": "alice123"},
-        {"id": 2, "name": "Bob Lee", "instrument": ["Guitar"], "password": "bob456"},
-        {"id": 3, "name": "Charlie Tan", "instrument": ["Flute", "Drums"], "password": "charlie789"}
+app_data = {
+    "students": [
+        {
+            "id": 1,
+            "name": "Alice Tan",
+            "password": "alice123",
+            "instrument": ["Piano", "Violin"]
+        },
+        {
+            "id": 2,
+            "name": "Bob Lee",
+            "password": "bobpass",
+            "instrument": ["Guitar"]
+        }
     ],
     "teachers": [
-        {"id": 1, "name": "Mrs. Johnson", "speciality": ["Piano"], "password": "johnson1"},
-        {"id": 2, "name": "Mr. Lim", "speciality": ["Guitar", "Drums"], "password": "lim2"},
-        {"id": 3, "name": "Ms. Wong", "speciality": ["Flute"], "password": "wong3"}
+        {
+            "id": 1,
+            "name": "Mr John",
+            "password": "john123",
+            "speciality": ["Piano", "Theory"]
+        },
+        {
+            "id": 2,
+            "name": "Ms Sarah",
+            "password": "sarahpass",
+            "speciality": ["Guitar", "Composition"]
+        }
+    ],
+    "courses": [
+        {
+            "id": "C001",
+            "name": "Piano Level 1",
+            "teacher_id": 1
+        },
+        {
+            "id": "C002",
+            "name": "Guitar Level 1",
+            "teacher_id": 2
+        }
     ],
     "attendance": [
-        {"student_id": 1, "course_id": "Piano101", "check_in_time": "2025-08-14T09:00:00", "check_out_time": "2025-08-14T10:00:00"},
-        {"student_id": 2, "course_id": "Guitar101", "check_in_time": "2025-08-14T09:30:00", "check_out_time": "2025-08-14T10:30:00"},
-        {"student_id": 3, "course_id": "Drums101", "check_in_time": "2025-08-14T11:00:00", "check_out_time": None}  # Still checked in
+        {
+            "student_id": 1,
+            "course_id": "C001",
+            "check_in": "2025-08-14T10:00:00",
+            "check_out": "2025-08-14T11:00:00"
+        },
+        {
+            "student_id": 2,
+            "course_id": "C002",
+            "check_in": "2025-08-14T12:00:00",
+            "check_out": None
+        }
     ],
-    "next_student_id": 4,
-    "next_teacher_id": 4} # This global dictionary will hold ALL our data.   
+    "next_student_id": 3,
+    "next_teacher_id": 3,
+}
+ # This global dictionary will hold ALL our data.   
 #---- modification----
 # In my opinion, data saved and data loaded hould have a format, To:
 #  increase readability,and prevent error
@@ -77,6 +119,7 @@ def load_data(path=DATA_FILE):
         }
 
 def save_data(path=DATA_FILE):
+    global app_data
     """Saves all application data to a JSON file."""
     # TODO: Open the file at 'path' in write mode ('w').
     # Use json.dump() to write the global 'app_data' dictionary to the file.
@@ -107,6 +150,7 @@ def save_data(path=DATA_FILE):
 
 def add_teacher(name,password,speciality=None):
     """Adds a teacher dictionary to the data store."""
+    global app_data
     if speciality is None:
         speciality=[]
     # TODO: Get the next teacher ID from app_data['next_teacher_id'].
@@ -122,6 +166,7 @@ def add_teacher(name,password,speciality=None):
 
 # -----new function built----
 def add_student(name,password,instrument=None):
+    global app_data
     if instrument is None:
         instrument=[]
     student_id=app_data['next_student_id']
@@ -156,9 +201,11 @@ def update_student(student_id,password,**fields):
 
 def remove_student(student_id,password):
     """Removes a student from the data store."""
+    global app_data
     for student in app_data['students']:
         if student['id'] == student_id and student['password'] == password:
             app_data['students'] = [s for s in app_data['students'] if s['id'] != student_id]
+            app_data['next_student_id']-=1
             print(f"Student {student_id} removed.")
             return 
     print(f"Error: Student with ID {student_id} not found.")
@@ -169,10 +216,12 @@ def remove_student(student_id,password):
     
 # TODO: Implement remove_teacher() and update_student() using the patterns above.
 def remove_teacher(teacher_id,password):
+    global app_data
     """Removes a teachers from the data store."""
     for teacher in app_data['teachers']:
         if teacher['id'] == teacher_id and teacher['password'] == password:
             app_data['teachers'] = [t for t in app_data['teachers'] if t['id'] != teacher_id]
+            app_data['next_teacher_id']-=1
             print(f"Teacher {teacher_id} removed.")
             return 
     print(f"Error: Teacher with ID {teacher_id} not found.")
@@ -345,6 +394,7 @@ def student_menu():
                 instrument=new_instrument.title().split()
                 add_student(new_name,password,instrument)
                 print("Registration completed!! Going back to menu...")
+                return
  
 
 
@@ -362,15 +412,17 @@ def student_menu():
 
                 select=input("Enter number here: ")
                 if select== '1':
-                    print("Please enter your new instrument(s) below:\n")
+                    print("Please enter your new instrument(s) below(Split with space, no need comma):\n")
                     l=input("")
                     fields={"instrument":l.split()}
                     update_student(student_id,password,**fields)
+                    return
                 elif select== '2':
                     print("Please type your new password:\n")
                     new_password=input("")
                     fields={'password':new_password}
                     update_student(student_id,password,**fields)
+                    return
                 elif select =='3':
                     print("Please enter your new instrument(s) below:\n")
                     l=input("")
@@ -379,11 +431,13 @@ def student_menu():
                     new_password=input("")
                     fields={'instrument':list1,'password':new_password}
                     update_student(student_id,password,**fields)
+                    return
                 elif select =='q':
                     print("Returning to main menu...")
                     return 
                 else:
                     print("Invalid choice.")
+                    return
 
 
         elif choice =='3':
@@ -402,15 +456,20 @@ def student_menu():
                 if option =='1':
                     course_id=input("Please enter your course id:")
                     check_in(student_id, course_id, timestamp=None)
+                    return
                 elif option=='2':
                     course_id=input("Please enter your course id:")
                     check_out(student_id, course_id, timestamp=None)
+                    return
                 elif option =='3':
                     check_attendance(student['id'],student["password"])
+                    return
                 elif option =='q':
                     print("Goodbye")
+                    return
                 else:
                     print("Invalid option")
+                    return
 
 
         elif choice =='4':
@@ -419,6 +478,9 @@ def student_menu():
             student=student_login(student_id,password)
             if student is not None:
                 print_student_card(student_id)
+                return
+            else:
+                print("Login fail, please try again. ")
 
 
         elif choice =='5':
@@ -429,7 +491,7 @@ def student_menu():
                 print("You sure you want to continue? [y/n]")
                 answer=input("").lower()
                 if answer == 'y':
-                    remove_student(student_id)
+                    remove_student(student_id,password)
                     print("Hope to see you again!")
                     return
                 elif answer=='n':
@@ -439,7 +501,6 @@ def student_menu():
                     print("Invalid answer.")
         elif choice== '6':
                 print("Returning to main menu...")
-                main()
                 return
         else: 
                 print("Invalid choice.")
@@ -465,6 +526,7 @@ def teacher_menu():
             speciality=new_speciality.title().split()
             add_teacher(new_name,password,speciality)
             print("Registration completed!! Going back to menu...")
+            return
             
 
         elif choice=='2':
@@ -485,11 +547,14 @@ def teacher_menu():
                     l=input("")
                     fields={'speciality':l.split()}
                     update_teacher(teacher_id,password,**fields)
+                    return
                 elif select== '2':
                     print("Please type your new password:\n")
                     new_password=input("")
+                    old_password=password
                     fields={'password':new_password}
-                    update_teacher(teacher_id,password,**fields)
+                    update_teacher(teacher_id,old_password,**fields)
+                    return
                 elif select =='3':
                     print("Please enter your new speciality(s) below:\n")
                     l=input("")
@@ -498,6 +563,7 @@ def teacher_menu():
                     new_password=input("")
                     fields={'speciality': list1,'password':new_password}
                     update_teacher(teacher_id,new_password,**fields)
+                    return
                 elif select =='q':
                     print("Goodbye")
                     return
@@ -513,6 +579,7 @@ def teacher_menu():
                 if answer == 'y':
                     remove_teacher(teacher_id)
                     print("Thanks for your contribution for this school!")
+                    break
                 elif answer=='n':
                     print("Welcome back!")
                     continue
@@ -520,7 +587,6 @@ def teacher_menu():
                     print("Invalid answer.")
         elif choice=='4':
             print("Returning to main menu...")
-            main()
             return
         else:
             print("Invalid choice.")
@@ -550,11 +616,9 @@ def main():
            teacher_menu()
            made_change=True
         elif choice == '3':
-            id=int(input("Please enter the id you want to search:"))
-            find_student(id)
-            find_teacher(id)
-
-            made_change = True
+            search_id=int(input("Please enter the id you want to search:"))
+            find_student(search_id)
+            find_teacher(search_id)
         elif choice.lower() == 'q':
             print("Saving final changes and exiting.")
             break
