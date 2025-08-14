@@ -2,9 +2,25 @@
 
 import json
 import datetime
-
+#------initial test data loaded
 DATA_FILE = "msms.json"
-app_data = {} # This global dictionary will hold ALL our data.   
+app_data = {"students": [
+        {"id": 1, "name": "Alice Smith", "instrument": ["Piano", "Violin"], "password": "alice123"},
+        {"id": 2, "name": "Bob Lee", "instrument": ["Guitar"], "password": "bob456"},
+        {"id": 3, "name": "Charlie Tan", "instrument": ["Flute", "Drums"], "password": "charlie789"}
+    ],
+    "teachers": [
+        {"id": 1, "name": "Mrs. Johnson", "speciality": ["Piano"], "password": "johnson1"},
+        {"id": 2, "name": "Mr. Lim", "speciality": ["Guitar", "Drums"], "password": "lim2"},
+        {"id": 3, "name": "Ms. Wong", "speciality": ["Flute"], "password": "wong3"}
+    ],
+    "attendance": [
+        {"student_id": 1, "course_id": "Piano101", "check_in_time": "2025-08-14T09:00:00", "check_out_time": "2025-08-14T10:00:00"},
+        {"student_id": 2, "course_id": "Guitar101", "check_in_time": "2025-08-14T09:30:00", "check_out_time": "2025-08-14T10:30:00"},
+        {"student_id": 3, "course_id": "Drums101", "check_in_time": "2025-08-14T11:00:00", "check_out_time": None}  # Still checked in
+    ],
+    "next_student_id": 4,
+    "next_teacher_id": 4} # This global dictionary will hold ALL our data.   
 #---- modification----
 # In my opinion, data saved and data loaded hould have a format, To:
 #  increase readability,and prevent error
@@ -353,16 +369,16 @@ def student_menu():
                 elif select== '2':
                     print("Please type your new password:\n")
                     new_password=input("")
-                    update_student(student_id,new_password)
+                    fields={'password':new_password}
+                    update_student(student_id,password,**fields)
                 elif select =='3':
                     print("Please enter your new instrument(s) below:\n")
                     l=input("")
                     list1=l.split()
-                    fields={'instrument':list1}
-
                     print("Please type your new password:\n")
                     new_password=input("")
-                    update_student(student_id,new_password,**fields)
+                    fields={'instrument':list1,'password':new_password}
+                    update_student(student_id,password,**fields)
                 elif select =='q':
                     print("Returning to main menu...")
                     return 
@@ -472,14 +488,15 @@ def teacher_menu():
                 elif select== '2':
                     print("Please type your new password:\n")
                     new_password=input("")
-                    update_teacher(teacher_id,new_password)
+                    fields={'password':new_password}
+                    update_teacher(teacher_id,password,**fields)
                 elif select =='3':
                     print("Please enter your new speciality(s) below:\n")
                     l=input("")
                     list1=l.split()
-                    fields={'speciality': list1}
                     print("Please type your new password:\n")
                     new_password=input("")
+                    fields={'speciality': list1,'password':new_password}
                     update_teacher(teacher_id,new_password,**fields)
                 elif select =='q':
                     print("Goodbye")
