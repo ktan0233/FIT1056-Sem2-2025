@@ -5,27 +5,20 @@ def main():
 
     while True:
         print("\n===== MSMS v2 (Persistent) =====")
-        print("1. Check-in Student")
-        print("2. Print Student Card")
-        print("3. Update Teacher Info")
-        print("4. Remove Student")
+        print("1. Student ")
+        print("2. Teacher")
+        print("3. Searching engine")
         print("q. Quit and Save")
         
         choice = input("Enter your choice: ")
         
         made_change = False # A flag to track if we need to save
         if choice == '1':
-            # TODO: Get student_id and course_id from user, then call check_in().
+            
             made_change = True
         elif choice == '2':
-            # TODO: Get student_id, then call print_student_card().
-            pass # No change made, so no save needed
+           made_change=True
         elif choice == '3':
-            # TODO: Get teacher_id and new details, then call update_teacher().
-            # Example: update_teacher(1, speciality="Advanced Piano")
-            made_change = True
-        elif choice == '4':
-            # TODO: Get student_id, then call remove_student().
             made_change = True
         elif choice.lower() == 'q':
             print("Saving final changes and exiting.")

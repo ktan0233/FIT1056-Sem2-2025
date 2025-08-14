@@ -319,7 +319,7 @@ def teacher_menu():
             print("Thanks for your contribution for this school!")
         elif answer=='n':
             print("Welcome back!")
-            main()
+            teacher_menu()
         else:
             print("Invalid answer.")
 
