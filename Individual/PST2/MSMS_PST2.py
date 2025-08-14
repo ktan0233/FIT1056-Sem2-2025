@@ -33,18 +33,6 @@ app_data = {
             "speciality": ["Guitar", "Composition"]
         }
     ],
-    "courses": [
-        {
-            "id": "C001",
-            "name": "Piano Level 1",
-            "teacher_id": 1
-        },
-        {
-            "id": "C002",
-            "name": "Guitar Level 1",
-            "teacher_id": 2
-        }
-    ],
     "attendance": [
         {
             "student_id": 1,
@@ -57,6 +45,18 @@ app_data = {
             "course_id": "C002",
             "check_in": "2025-08-14T12:00:00",
             "check_out": None
+        }
+    ],
+    "courses": [
+        {
+            "id": "C001",
+            "name": "Piano Level 1",
+            "teacher_id": 1
+        },
+        {
+            "id": "C002",
+            "name": "Guitar Level 1",
+            "teacher_id": 2
         }
     ],
     "next_student_id": 3,
@@ -72,6 +72,7 @@ required_keys = {
     "students": list,    #--note that list can consist a list of dictionaries too
     "teachers": list,
     "attendance": list,
+    "courses":list,
     "next_student_id": int,
     "next_teacher_id": int
 }
@@ -101,6 +102,7 @@ def load_data(path=DATA_FILE):
                         "students": [],
                         "teachers": [],
                         "attendance": [],
+                        "courses":[],
                         "next_student_id": 1,
                         "next_teacher_id": 1
                     }
@@ -114,6 +116,7 @@ def load_data(path=DATA_FILE):
             "students": [],
             "teachers": [],
             "attendance": [],
+            "courses":[],
             "next_student_id": 1,
             "next_teacher_id": 1
         }
@@ -134,6 +137,7 @@ def save_data(path=DATA_FILE):
                 "students": [],
                 "teachers": [],
                 "attendance": [],
+                "courses":[],
                 "next_student_id": 1,
                 "next_teacher_id": 1
             }
@@ -414,8 +418,8 @@ def student_menu():
                 if select== '1':
                     print("Please enter your new instrument(s) below(Split with space, no need comma):\n")
                     l=input("")
-                    fields={"instrument":l.split()}
-                    update_student(student_id,password,**fields)
+                    fields={"instrument":l.split()}     #if only edit instrument ,fields just write key instrument 
+                    update_student(student_id,password,**fields)    #note that in this update, I use back old password instead of new password, since new pwd cannot access this update function.
                     return
                 elif select== '2':
                     print("Please type your new password:\n")
@@ -423,7 +427,7 @@ def student_menu():
                     fields={'password':new_password}
                     update_student(student_id,password,**fields)
                     return
-                elif select =='3':
+                elif select =='3':          #combine both
                     print("Please enter your new instrument(s) below:\n")
                     l=input("")
                     list1=l.split()
@@ -506,8 +510,8 @@ def student_menu():
                 print("Invalid choice.")
 
 
-def teacher_menu():
-    while True:
+def teacher_menu():         
+    while True:    #keep looping
 
         print("======Teacher Menu======")
         print("1. Registration")
@@ -526,7 +530,7 @@ def teacher_menu():
             speciality=new_speciality.title().split()
             add_teacher(new_name,password,speciality)
             print("Registration completed!! Going back to menu...")
-            return
+            return          #return to main()
             
 
         elif choice=='2':
@@ -556,7 +560,7 @@ def teacher_menu():
                     update_teacher(teacher_id,old_password,**fields)
                     return
                 elif select =='3':
-                    print("Please enter your new speciality(s) below:\n")
+                    print("Please enter your new speciality(s) below (Split with space, no need comma):\n")
                     l=input("")
                     list1=l.split()
                     print("Please type your new password:\n")
@@ -632,4 +636,5 @@ def main():
 
 # --- Program Start ---
 if __name__ == "__main__":
-    main()
+     main()                 #__name__ is a special built-in variable in Python. 
+                             #Python sets __name__ automatically depending on how you run the script:    main()
