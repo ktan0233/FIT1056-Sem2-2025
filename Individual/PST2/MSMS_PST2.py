@@ -11,23 +11,17 @@ app_data = {} # This global dictionary will hold ALL our data.
 # Thus, i use a required keys and build a function
 
 required_keys = {
-    "students": list,
+    "students": list,    #--note that list can consist a list of dictionaries too
     "teachers": list,
     "attendance": list,
     "next_student_id": int,
     "next_teacher_id": int
 }
-
+#----Check data
 def validate_data(data):
-    if type(data) != dict:     #check type 
-        return False
-
     for key in required_keys:
         if key not in data:
             return False
-        if type(data[key]) != required_keys[key]:
-            return False
-
     return True
 
         
@@ -44,12 +38,15 @@ def load_data(path=DATA_FILE):
             if validate_data(app_data):
                 print("Data loaded successfully.")
             else:
-                print("Error, please check your data format. It should be like:\n " \
-                "students: [...] \n" \
-                "teachers: [...]  \n" \
-                "attendance: [...] \n" \
-                "next_student_id: 'number' \n" \
-                "next_teacher_id: 'number")
+                print("Error: Data format invalid. Resetting to default.")
+                app_data = {
+                        "students": [],
+                        "teachers": [],
+                        "attendance": [],
+                        "next_student_id": 1,
+                        "next_teacher_id": 1
+                    }
+
     except FileNotFoundError:
         print("Data file not found. Initializing with default structure.")
         # TODO: If the file doesn't exist, initialize 'app_data' with a default dictionary.
@@ -73,12 +70,18 @@ def save_data(path=DATA_FILE):
             json.dump(app_data, f, indent=4)
         print("Data saved successfully.")
     else:
-        print("Error, please check your data format. It should be like:\n " \
-        "students: [...] \n" \
-        "teachers: [...]  \n" \
-        "attendance: [...] \n" \
-        "next_student_id: 'number' \n" \
-        "next_teacher_id: 'number")
+        print("Error: Data format invalid. Resetting to default.")
+        app_data = {
+                "students": [],
+                "teachers": [],
+                "attendance": [],
+                "next_student_id": 1,
+                "next_teacher_id": 1
+            }
+        with open(path, 'w', encoding='utf-8') as f:
+            json.dump(app_data, f, indent=4)
+        print("Default data saved to file.")
+
 
 
 
@@ -86,8 +89,10 @@ def save_data(path=DATA_FILE):
 # Note: We are now working with lists of dictionaries, not lists of objects.
 # Add pasword parameter for further validation
 
-def add_teacher(name, speciality,password):
+def add_teacher(name,password,speciality=None):
     """Adds a teacher dictionary to the data store."""
+    if speciality is None:
+        speciality=[]
     # TODO: Get the next teacher ID from app_data['next_teacher_id'].
     teacher_id = app_data['next_teacher_id']
     # TODO: Create a new teacher dictionary with 'id', 'name', and 'speciality' and 'password' keys.
@@ -97,14 +102,18 @@ def add_teacher(name, speciality,password):
     # TODO: Increment the 'next_teacher_id' in app_data.
     app_data['next_teacher_id'] += 1
     print(f"Core: Teacher '{name}' added.")
+    print(f"New teacher info: Name:{new_teacher['name']}   ID:{new_teacher['id']}  Speciality(s): {new_teacher['speciality']} Password: {new_teacher['password']} ")
 
 # -----new function built----
-def add_student(name,instrument,password):
+def add_student(name,password,instrument=None):
+    if instrument is None:
+        instrument=[]
     student_id=app_data['next_student_id']
     new_student={"id":student_id,"name":name,"instrument":instrument,"password":password}
     app_data['students'].append(new_student)
     app_data['next_student_id']+=1
     print(f"Core: Student '{name}' added.")
+    print(f"New student info: Name:{new_student['name']}   ID:{new_student['id']}  Instrument(s): {new_student['instrument']} Password: {new_student['password']} ")
 
 
 def update_teacher(teacher_id,password, **fields):           # **fields means can put multiple default arguments 
@@ -129,10 +138,10 @@ def update_student(student_id,password,**fields):
 
 
 
-def remove_student(student_id):
+def remove_student(student_id,password):
     """Removes a student from the data store."""
     for student in app_data['students']:
-        if student['id'] == student_id:
+        if student['id'] == student_id and student['password'] == password:
             app_data['students'] = [s for s in app_data['students'] if s['id'] != student_id]
             print(f"Student {student_id} removed.")
             return 
@@ -143,11 +152,373 @@ def remove_student(student_id):
     # app_data['students'] = [s for s in app_data['students'] if s['id'] != student_id]
     
 # TODO: Implement remove_teacher() and update_student() using the patterns above.
-def remove_teacher(teacher_id):
+def remove_teacher(teacher_id,password):
     """Removes a teachers from the data store."""
     for teacher in app_data['teachers']:
-        if teacher['id'] == teacher_id:
-            app_data['teachers'] = [s for s in app_data['teachers'] if s['id'] != teacher_id]
+        if teacher['id'] == teacher_id and teacher['password'] == password:
+            app_data['teachers'] = [t for t in app_data['teachers'] if t['id'] != teacher_id]
             print(f"Teacher {teacher_id} removed.")
             return 
     print(f"Error: Teacher with ID {teacher_id} not found.")
+
+
+
+#-----New function added------
+#--1. searching function :listing ,searching and attendance viewing 
+#--2. login and authentication 
+#--3. building a student menu and teacher menu and include all their function, increase readability
+
+
+
+# --- New Receptionist Features ---
+def check_in(student_id, course_id, timestamp=None):
+    """Records a student's attendance for a course."""
+    if timestamp is None:
+        # TODO: Get the current time as a string using datetime.datetime.now().isoformat()
+        timestamp = datetime.datetime.now().isoformat()
+    
+    # TODO: Create a check-in record dictionary.
+    # It should contain 'student_id', 'course_id', and 'timestamp'.
+    check_in_record = {
+        "student_id": student_id,
+        "course_id": course_id,
+        "check_in_time": timestamp,
+        "check_out_time":None
+        }
+    # TODO: Append this new record to the app_data['attendance'] list.
+    app_data['attendance'].append(check_in_record)
+    print(f"Receptionist: Student {student_id} checked into {course_id}.")
+
+#--check out function 
+def check_out(student_id, course_id, timestamp=None):
+    """Records a student's attendance for a course."""
+    if timestamp is None:
+        # TODO: Get the current time as a string using datetime.datetime.now().isoformat()
+        timestamp = datetime.datetime.now().isoformat()
+    for record in app_data['attendance']:
+        if (record["check_out_time"] == None and record["course_id"]==course_id and record['student_id'] == student_id):
+                record['check_out_time']=timestamp
+                print(f"Receptionist: Student {student_id} checked out from {course_id}.")
+                return
+        
+    print(f"student{student_id} does not check into course{course_id} , or has already checked out.")
+
+#--viewing attendance list function
+def check_attendance(student_id,password):
+    student_record=[]           #create a empty list first , same as add_student function's concept 
+    for student in app_data['students']:
+        if student['id']==student_id and student['password'] == password:
+            student_record=[record for record in app_data['attendance'] if record['student_id'] == student_id]
+            if student_record:
+                print(f"Student{student_id} attendance are listed below: \n")
+                for r in student_record:
+                    print(r)
+            else:
+                print(f"No attendance record found for student{student_id}")
+            return
+    print(f"Student{student_id}'s id does not match password, please try again.")
+
+
+def print_student_card(student_id):
+    """Creates a text file badge for a student."""
+    # TODO: Find the student dictionary in app_data['students'].
+    student_to_print = None
+    for s in app_data['students']:
+        if s['id'] == student_id:
+            student_to_print = s
+            break
+    
+    if student_to_print:
+        # TODO: Create a filename, e.g., f"{student_id}_card.txt".
+        filename = f"{student_id}_card.txt"
+        # TODO: Open the file in write mode ('w').
+        with open(filename, 'w') as f:
+            # Write the student's details to the file in a nice format.
+            f.write("========================\n")
+            f.write(f"  MUSIC SCHOOL ID BADGE\n")
+            f.write("========================\n")
+            f.write(f"ID: {student_to_print['id']}\n")
+            f.write(f"Name: {student_to_print['name']}\n")
+            f.write(f"Enrolled In: {', '.join(student_to_print.get('instrument', []))}\n")
+        print(f"Printed student card to {filename}.")
+    else:
+        print(f"Error: Could not print card, student {student_id} not found.")
+
+
+
+#--Additional function
+#--listing function
+def list_student():
+    print("All students is listed below: \n")
+    for student in app_data['students']:
+        print(f"ID: {student['id']}, Name:{student['name']}, Instrument enrolled: {student['instrument']}\n")
+
+def list_teacher(): 
+    print("All teachers is listed below:\n")
+    for teacher in app_data['teachers']:
+        print(f"ID: {teacher['id']}, Name:{teacher['name']}, Speciality: {teacher['speciality']}\n")
+
+
+
+def find_student(id):
+    print(f"\n--- Finding Students matching '{id}' ---")
+    for student in app_data["students"]:
+        if (id==student['id']):
+            print(f"Student found: Name: {student['name']}, ID:{student['id']}, Instrument enrolled: {student['instrument']}")
+            return student       
+        
+    print("Student Not Found.....\n")
+    return None
+
+def find_teacher(id):
+    print(f"\n--- Finding Teachers matching '{id}' ---")
+    for teacher in app_data["teachers"]:
+        if (id==teacher['id']):
+            print(f"Teacher found: Name: {teacher['name']}, ID:{teacher['id']}, Speciality: {teacher['speciality']}")
+            return teacher
+             
+    print("Teacher Not Found...... \n")
+    return None
+
+
+
+#---login authentication
+def student_login(student_id,password):
+    student=find_student(student_id)
+    if student and student['password']==password:
+        print(f"Student \n Name:{student['name']} ID: {student['id']} ")
+        print("------Login Complete------" )
+        return student
+    else:
+        print("Error. Unable to login, please check your info.")
+        return None
+    
+
+
+def teacher_login(teacher_id,password):
+    teacher=find_teacher(teacher_id)
+    if teacher and teacher['password']==password:
+        print(f"Teacher \n Name:{teacher['name']}    ID:{teacher['id']} ")
+        print("------Login Complete------" )
+        return teacher
+    else:
+        print("Error. Unable to login, please check your info.")
+        return None
+    
+
+
+#-----Create menu to visualize functions for student and teacher 
+def student_menu():
+    while True:    # auto run this menu 
+        print("======Student Menu======")
+        print("1. Registration")
+        print("2. Update Info ")
+        print("3. Upload Attendance")
+        print("4. Print Student Card")
+        print("5. Quit School ")
+        print("6. Return main menu")
+
+
+        choice=input("Please select any option : ")
+        if choice=='1':
+                print("Hi, Welcome to MSMS!! \n Please enter your personal detail for registration: \n")
+                name=input("Name:\n")
+                new_instrument=input("Instrument(s):\n")
+                password=input("Create a password:\n")
+                new_name=name.strip().title()               #standadize format
+                instrument=new_instrument.title().split()
+                add_student(new_name,password,instrument)
+                print("Registration completed!! Going back to menu...")
+ 
+
+
+        elif choice=='2':
+            student_id=int(input("Please enter your student id: "))
+            password=input("Please enter your password: ")
+            student=student_login(student_id,password)
+            if student is not None:
+                print("Please select: ")
+                print("1. Edit instrument(s) ")
+                print("2. Change password ")
+                print("3. Both")
+                print("q. Quit")
+
+
+                select=input("Enter number here: ")
+                if select== '1':
+                    print("Please enter your new instrument(s) below:\n")
+                    l=input("")
+                    fields={"instrument":l.split()}
+                    update_student(student_id,password,**fields)
+                elif select== '2':
+                    print("Please type your new password:\n")
+                    new_password=input("")
+                    update_student(student_id,new_password)
+                elif select =='3':
+                    print("Please enter your new instrument(s) below:\n")
+                    l=input("")
+                    list1=l.split()
+                    fields={'instrument':list1}
+
+                    print("Please type your new password:\n")
+                    new_password=input("")
+                    update_student(student_id,new_password,**fields)
+                elif select =='q':
+                    print("Returning to main menu...")
+                    return 
+                else:
+                    print("Invalid choice.")
+
+
+        elif choice =='3':
+            student_id=int(input("Please enter your student id: "))
+            password=input("Please enter your password: ")
+            student=student_login(student_id,password)
+            if student is not None:
+                print("Please select: \n")
+                print("1. Check in")
+                print("2. Check out")
+                print("3. View attendance")
+                print("q. Quit")
+                    
+                    
+                option=input("")
+                if option =='1':
+                    course_id=input("Please enter your course id:")
+                    check_in(student_id, course_id, timestamp=None)
+                elif option=='2':
+                    course_id=input("Please enter your course id:")
+                    check_out(student_id, course_id, timestamp=None)
+                elif option =='3':
+                    check_attendance(student['id'],student["password"])
+                elif option =='q':
+                    print("Goodbye")
+                else:
+                    print("Invalid option")
+
+
+        elif choice =='4':
+            student_id=int(input("Please enter your student id: "))
+            password=input("Please enter your password: ")
+            student=student_login(student_id,password)
+            if student is not None:
+                print_student_card(student_id)
+
+
+        elif choice =='5':
+            student_id=int(input("Please enter your student id: "))
+            password=input("Please enter your password: ")
+            student =student_login(student_id,password)
+            if student is not None:
+                print("You sure you want to continue? [y/n]")
+                answer=input("").lower()
+                if answer == 'y':
+                    remove_student(student_id)
+                    print("Hope to see you again!")
+                    return
+                elif answer=='n':
+                    print("Good choice!")
+                    continue
+                else:
+                    print("Invalid answer.")
+        elif choice== '6':
+                print("Returning to main menu...")
+                main()
+                return
+        else: 
+                print("Invalid choice.")
+
+
+def teacher_menu():
+    while True:
+
+        print("======Teacher Menu======")
+        print("1. Registration")
+        print("2. Update Info ")
+        print("3. Resign")
+        print("4. Return main menu")
+    
+
+        choice=input("Please select any option : ")
+        if choice =='1':
+            print("Hi, Welcome to MSMS!! \n Please enter your personal detail for registration: \n")
+            name=input("Name:\n")
+            new_speciality=input("speciality:\n")
+            password=input("Create a password:\n")
+            new_name=name.strip().title()
+            speciality=new_speciality.title().split()
+            add_teacher(new_name,password,speciality)
+            print("Registration completed!! Going back to menu...")
+            
+
+        elif choice=='2':
+            teacher_id=int(input("Please enter your teacher id: "))
+            password=input("Please enter your password: ")
+            teacher=teacher_login(teacher_id,password)
+            if teacher is not None:
+                print("Please select: ")
+                print("1. Edit speciality ")
+                print("2. Change password ")
+                print("3. Both")
+                print("q. Quit")
+
+
+                select=input("Enter number here: ")
+                if select== '1':
+                    print("Please enter your new speciality below:\n")
+                    l=input("")
+                    fields={'speciality':l.split()}
+                    update_teacher(teacher_id,password,**fields)
+                elif select== '2':
+                    print("Please type your new password:\n")
+                    new_password=input("")
+                    update_teacher(teacher_id,new_password)
+                elif select =='3':
+                    print("Please enter your new speciality(s) below:\n")
+                    l=input("")
+                    list1=l.split()
+                    fields={'speciality': list1}
+                    print("Please type your new password:\n")
+                    new_password=input("")
+                    update_teacher(teacher_id,new_password,**fields)
+                elif select =='q':
+                    print("Goodbye")
+                    return
+                else:
+                    print("Invalid choice.")
+        elif choice =='3':
+            teacher_id=int(input("Please enter your teacher id: "))
+            password=input("Please enter your password: ")
+            teacher=teacher_login(teacher_id,password)
+            if teacher is not None:          
+                print("You sure you want to continue? [y/n]")
+                answer=input("").lower()
+                if answer == 'y':
+                    remove_teacher(teacher_id)
+                    print("Thanks for your contribution for this school!")
+                elif answer=='n':
+                    print("Welcome back!")
+                    continue
+                else:
+                    print("Invalid answer.")
+        elif choice=='4':
+            print("Returning to main menu...")
+            main()
+            return
+        else:
+            print("Invalid choice.")
+
+    
+    
+
+
+        
+
+
+
+            
+
+
+
+
+
