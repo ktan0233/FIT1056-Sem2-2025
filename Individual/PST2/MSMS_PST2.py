@@ -551,11 +551,8 @@ def main():
            made_change=True
         elif choice == '3':
             id=int(input("Please enter the id you want to search:"))
-            term=find_student(id)
-            if term is not None:
-                return
-            else:
-                find_teacher(id)
+            find_student(id)
+            find_teacher(id)
 
             made_change = True
         elif choice.lower() == 'q':
