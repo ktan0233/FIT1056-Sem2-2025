@@ -93,6 +93,9 @@ def main():
         print("4. View all courses")
         print("5. View all teachers")
         print("6. Student check-in/check-out")
+        print("7. Add student")
+        print("8. Add teacher")
+        print("9. Add course")
         print("q. Quit")
         choice = input("Enter choice: ")
         if choice == '1':
@@ -125,10 +128,78 @@ def main():
                     manager.check_out(student_id, course_id)    
             except ValueError:
                 print("Please enter valid numbers")
+        elif choice == '7':
+            name=input("Please enter your name: ")
+            password=input("Please enter your password: ")
+            student=manager.add_student(name, password)
+            enroll_choice=input("Do you want to enroll course right now? (y/n): ")
+            if enroll_choice.lower() == 'y':
+                course_ids = input("Enter course IDs separated by commas: ")
+                try:
+                    for course_id in course_ids.split(','):
+                        course_id = int(course_id.strip())
+                        course = manager.find_course_by_id(course_id)
+                        if course:
+                            student.enroll_course(course_id)
+                            course.add_students(student.id)
+                        else:
+                            print(f"Course ID {course_id} not found")
+                    manager._save_data()
+                except ValueError:
+                    print("Please enter a valid numbers.")   
+
+        elif choice == '8':
+            name = input("Enter teacher name: ")
+            password = input("Enter teacher password: ")
+            speciality = input("Enter teacher speciality: ")
+            teacher = manager.add_teacher(name, password, speciality)
+
+            # Optional course assignment
+            assign_choice = input("Assign this teacher to courses now? (y/n): ")
+            if assign_choice.lower() == 'y':
+                try:
+                    course_ids = input("Enter course IDs separated by commas: ")
+                    for cid in course_ids.split(","):
+                        cid = int(cid.strip())
+                        course = manager.find_course_by_id(cid)
+                        if course:
+                            teacher.assign_course(cid)
+                            course.teacher_id = teacher.id
+                        else:
+                            print(f"Course ID {cid} not found")
+                    manager._save_data()
+                except ValueError:
+                    print("Invalid course ID entered.") 
+
+        elif choice == '9':
+            name = input("Enter course name: ")
+            instrument = input("Enter instrument: ")
+            try:
+                teacher_id = int(input("Enter teacher ID: "))
+                course = manager.add_course(name, instrument, teacher_id)
+
+                # Optional: enroll students into this new course
+                enroll_choice = input("Enroll students into this new course now? (y/n): ")
+                if enroll_choice.lower() == 'y' and course:
+                    try:
+                        student_ids = input("Enter student IDs separated by commas: ")
+                        for sid in student_ids.split(","):
+                            sid = int(sid.strip())
+                            student = manager.find_student_by_id(sid)
+                            if student:
+                                student.enroll_course(course.id)
+                                course.add_students(sid)
+                            else:
+                                print(f"Student ID {sid} not found")
+                        manager._save_data()
+                    except ValueError:
+                        print("Invalid student ID entered.")
+            except ValueError:
+                print("Teacher ID must be a number")
 
         elif choice.lower() == 'q':
             print("Bye Bye")
             break
-        
+                
 if __name__ == "__main__":
     main()

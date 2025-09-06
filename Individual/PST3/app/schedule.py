@@ -66,11 +66,11 @@ class ScheduleManager:
     
     def _update_id_counters(self):
         if self.students:
-            self.next_student_id=(max(s["id"] for s in self.students))+1
+            self.next_student_id=(max(s.id for s in self.students))+1
         if self.teachers: 
-            self.next_teacher_id=(max(s["id"] for s in self.teachers))+1
+            self.next_teacher_id=(max(s.id for s in self.teachers))+1
         if self.courses:        
-            self.next_course_id=(max(s["id"] for s in self.courses))+1
+            self.next_course_id=(max(s.id for s in self.courses))+1
 
         
     def _save_data(self):
@@ -115,7 +115,7 @@ class ScheduleManager:
         student=StudentUser(self.next_student_id, name, password)
         self.next_student_id+=1
         self.students.append(student)
-        self.save_data()
+        self._save_data()
         print(f"Student {name} added successfully with ID {student.id}")
         return student
 
@@ -123,7 +123,7 @@ class ScheduleManager:
         teacher = TeacherUser(self.next_teacher_id, name, password, speciality)
         self.teachers.append(teacher)
         self.next_teacher_id += 1
-        self.save_data()
+        self._save_data()
         print(f"Teacher {name} added successfully with ID {teacher.id}")
         return teacher
 
@@ -138,7 +138,7 @@ class ScheduleManager:
         self.courses.append(course)
         teacher.assign_course(course.id)
         self.next_course_id += 1
-        self.save_data()
+        self._save_data()
         print(f"Course {course.name} added successfully with ID {course.id}")
         return course
     
@@ -232,7 +232,7 @@ class ScheduleManager:
             print("No attendance records found")
         print("All attendance log details: \n")    
         if student_id:
-            student=self.find_teacher_by_id(student_id)
+            student=self.find_student_by_id(student_id)
             if not student:
                 print("Student not found...")
                 return None
