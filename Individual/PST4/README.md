@@ -25,7 +25,7 @@ MSMS provides a web-based interface for music school administration with JSON-ba
 
 ```bash
 # Clone repository
-git clone 
+git clone "https://github.com/ktan0233/FIT1056-Sem2-2025/tree/individual/Individual/PST4"
 
 # Navigate to directory
 cd music-school-management-system
