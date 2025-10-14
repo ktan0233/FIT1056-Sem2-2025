@@ -3,7 +3,7 @@ from app.student import StudentUser
 from app.teacher import TeacherUser, Course
 import datetime
 import csv
-
+import logging
 
 class ScheduleManager:
     """The main controller for all business logic and data handling."""
@@ -14,6 +14,8 @@ class ScheduleManager:
         self.courses = []
         # Initialize the new attendance_log attribute as an empty list.
         self.attendance_log = []
+        # Initialize the new finance_log attribute as an empty list.
+        self.finance_log = []
         # ... (next_id counters) ...
         self.next_student_id = 3
         self.next_teacher_id = 3
@@ -61,6 +63,9 @@ class ScheduleManager:
                 # Load attendance log
                 self.attendance_log = data.get("attendance", [])
                 
+                # Load finance log
+                self.finance_log = data.get("finance", [])
+                
                 # Update ID counters
                 self._update_id_counters()
         except FileNotFoundError:
@@ -82,6 +87,7 @@ class ScheduleManager:
             "teachers": [t.__dict__ for t in self.teachers],
             "courses": [c.__dict__ for c in self.courses],
             "attendance": self.attendance_log,
+            "finance": self.finance_log,
             "next_student_id": self.next_student_id,
             "next_teacher_id": self.next_teacher_id,
             "next_course_id": self.next_course_id
@@ -118,6 +124,7 @@ class ScheduleManager:
         self.next_student_id+=1
         self.students.append(student)
         self._save_data()
+        logging.info(f"Student '{name}' added successfully with ID {student.id}")
         print(f"Student {name} added successfully with ID {student.id}")
         return student
 
@@ -126,6 +133,7 @@ class ScheduleManager:
         self.teachers.append(teacher)
         self.next_teacher_id += 1
         self._save_data()
+        logging.info(f"Teacher '{name}' added successfully with ID {teacher.id}, Speciality: {speciality}")
         print(f"Teacher {name} added successfully with ID {teacher.id}")
         return teacher
 
@@ -133,6 +141,7 @@ class ScheduleManager:
         """Add a new course"""
         teacher = self.find_teacher_by_id(teacher_id)
         if not teacher:
+            logging.error(f"Failed to add course '{name}': Teacher ID {teacher_id} not found")
             print("Error: Teacher not found")
             return None
         
@@ -141,6 +150,7 @@ class ScheduleManager:
         teacher.assign_course(course.id)
         self.next_course_id += 1
         self._save_data()
+        logging.info(f"Course '{name}' added successfully with ID {course.id}, Teacher: {teacher.name}")
         print(f"Course {course.name} added successfully with ID {course.id}")
         return course
     
@@ -153,9 +163,11 @@ class ScheduleManager:
         course = self.find_course_by_id(course_id)
             
         if not student or not course:
+            logging.error(f"Check-in failed: Invalid Student ID {student_id} or Course ID {course_id}")
             print("Error: Check-in failed. Invalid Student or Course ID.")
             return False
         if course_id not in student.enrolled_course_ids:
+            logging.warning(f"Check-in failed: Student {student.name} (ID: {student_id}) is not enrolled in {course.name} (ID: {course_id})")
             print(f"Error: Student {student.name} is not enrolled in {course.name}")
             return False
                 
@@ -170,6 +182,7 @@ class ScheduleManager:
         # This line will now work without causing an AttributeError.
         self.attendance_log.append(check_in_record)
         self._save_data() # This will now correctly save the attendance log.
+        logging.info(f"Check-in: Student {student.name} (ID: {student_id}) checked into {course.name} (ID: {course_id})")
         print(f"Success: Student {student.name} checked into {course.name}.")
         return True
     
@@ -179,9 +192,11 @@ class ScheduleManager:
         course = self.find_course_by_id(course_id)
             
         if not student or not course:
+            logging.error(f"Check-out failed: Invalid Student ID {student_id} or Course ID {course_id}")
             print("Error: Check-out failed. Invalid Student or Course ID.")
             return False
         if course_id not in student.enrolled_course_ids:
+            logging.warning(f"Check-out failed: Student {student.name} (ID: {student_id}) is not enrolled in {course.name} (ID: {course_id})")
             print(f"Error: Student {student.name} is not enrolled in {course.name}")
             return False
                 
@@ -196,6 +211,7 @@ class ScheduleManager:
         # This line will now work without causing an AttributeError.
         self.attendance_log.append(check_out_record)
         self._save_data() # This will now correctly save the attendance log.
+        logging.info(f"Check-out: Student {student.name} (ID: {student_id}) checked out from {course.name} (ID: {course_id})")
         print(f"Success: Student {student.name} checked out from {course.name}.")
         return True
     
@@ -207,6 +223,7 @@ class ScheduleManager:
         print("ALL STUDENT: \n")
         for student in self.students:
             print(f"Name: {student.name}   ID: {student.id}    Enrolled Courses ID ({len(student.enrolled_course_ids)}): {student.enrolled_course_ids}")
+    
     def view_teachers(self):
         if not self.teachers:
             print("No teachers found")
@@ -246,12 +263,41 @@ class ScheduleManager:
             else:
                     print(f"No attendance records for {student.name}")
 
+# ---- LESSON MANAGEMENT -----#
+    def cancel_lesson(self, lesson_id, course_id, reason):
+        """Cancels a lesson from a course."""
+        course = self.find_course_by_id(course_id)
+        
+        if not course:
+            logging.error(f"Lesson cancellation failed: Course ID {course_id} not found")
+            print(f"Error: Course with ID {course_id} not found.")
+            return False
+        
+        # Find and remove the lesson
+        lesson_found = False
+        for lesson in course.lessons:
+            if lesson.get("lesson_id") == lesson_id:
+                course.lessons.remove(lesson)
+                lesson_found = True
+                break
+        
+        if not lesson_found:
+            logging.error(f"Lesson cancellation failed: Lesson ID {lesson_id} not found in course {course.name}")
+            print(f"Error: Lesson ID {lesson_id} not found in course {course.name}")
+            return False
+        
+        self._save_data()
+        logging.warning(f"Lesson ID {lesson_id} was cancelled from course {course.name} (ID: {course_id}). Reason: {reason}")
+        print(f"Lesson ID {lesson_id} cancelled from {course.name}. Reason: {reason}")
+        return True
+
 # ---- FINANCE METHODS -----#
     def record_payment(self, student_id, amount, method):
         """Adds a payment record to the finance log."""
         # Find the student to ensure they exist
         student = self.find_student_by_id(student_id)
         if not student:
+            logging.error(f"Payment recording failed: Student ID {student_id} not found")
             print(f"Error: Student with ID {student_id} not found.")
             return False
         
@@ -266,6 +312,7 @@ class ScheduleManager:
         # Append the record to self.finance_log and save the data
         self.finance_log.append(payment_record)
         self._save_data()
+        logging.info(f"Payment of ${amount} recorded for student {student.name} (ID: {student_id}) via {method}")
         print(f"Payment of {amount} for student {student.name} recorded.")
         return True
 
@@ -278,6 +325,7 @@ class ScheduleManager:
     def export_report(self, kind, out_path):
         """Exports a log to a CSV file."""
         print(f"Exporting {kind} report to {out_path}...")
+        logging.info(f"Attempting to export {kind} report to {out_path}")
         # Use an if/elif block to select the correct data list based on 'kind'
         if kind == "finance":
             data_to_export = self.finance_log
@@ -286,6 +334,7 @@ class ScheduleManager:
             data_to_export = self.attendance_log
             headers = ["student_id", "student_name", "course_id", "course_name", "action", "timestamp"]
         else:
+            logging.error(f"Export failed: Unknown report type '{kind}'")
             print("Error: Unknown report type.")
             return False
 
@@ -295,8 +344,10 @@ class ScheduleManager:
                 writer = csv.DictWriter(f, fieldnames=headers)
                 writer.writeheader()
                 writer.writerows(data_to_export)
+            logging.info(f"{kind.capitalize()} report successfully exported to {out_path}")
             print(f"Report exported successfully to {out_path}")
             return True
         except Exception as e:
+            logging.error(f"Failed to export {kind} report: {e}")
             print(f"Error exporting report: {e}")
             return False
