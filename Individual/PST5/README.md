@@ -44,7 +44,7 @@ PST5/                                  # Root directory
 - pip (Python package installer)
 
 **Python Packages:**
-```bash
+```
 pip install streamlit pandas pytest
 ```
 
@@ -52,7 +52,7 @@ pip install streamlit pandas pytest
 
 ## 🚀 Setup Instructions
 
-```bash
+```
 # 1. Clone the repository
 git clone https://github.com/yourusername/music-school-management-system.git
 cd music-school-management-system
@@ -201,7 +201,7 @@ streamlit run main.py
 
 ### **Run Tests**
 
-```bash
+```
 # Install pytest
 pip install pytest
 
@@ -276,12 +276,12 @@ pytest --cov=app
 ## 🐛 Troubleshooting
 
 **Port already in use:**
-```bash
+```
 streamlit run main.py --server.port 8502
 ```
 
 **Import errors:**
-```bash
+```
 # Ensure you're in PST5 root directory
 cd PST5
 streamlit run main.py
