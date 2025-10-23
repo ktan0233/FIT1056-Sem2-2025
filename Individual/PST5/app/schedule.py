@@ -4,6 +4,7 @@ from app.teacher import TeacherUser, Course
 import datetime
 import csv
 import logging
+import os
 
 class ScheduleManager:
     """The main controller for all business logic and data handling."""
@@ -337,7 +338,13 @@ class ScheduleManager:
             logging.error(f"Export failed: Unknown report type '{kind}'")
             print("Error: Unknown report type.")
             return False
-
+        # Create the directory if it doesn't exist
+        try:
+            os.makedirs(os.path.dirname(out_path), exist_ok=True)
+        except Exception as e:
+            logging.error(f"Failed to create directory: {e}")
+            print(f"Error creating directory: {e}")
+            return False
         # Use Python's 'csv' module to write the data
         try:
             with open(out_path, 'w', newline='') as f:
